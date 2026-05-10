@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>賭博默示錄高利貸模擬器</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0a0a0f;
+      --bg-panel: #14141c;
+      --gold: #d4af37;
+      --gold-dim: #8a6d1c;
+      --neon-red: #ff2a2a;
+      --neon-green: #00ff88;
+      --text-main: #e0e0e0;
+      --text-dim: #888;
+      --font-serif: 'Noto Serif TC', serif;
+      --font-mono: 'Orbitron', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: radial-gradient(circle at center, #1a1a24 0%, var(--bg-dark) 100%);
+      color: var(--text-main);
+      font-family: var(--font-serif);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    .container {
+      background: var(--bg-panel);
+      border: 2px solid var(--gold-dim);
+      border-radius: 16px;
+      padding: 2rem;
+      max-width: 520px;
+      width: 100%;
+      box-shadow: 0 0 30px rgba(0,0,0,0.8), inset 0 0 20px rgba(212,175,55,0.05);
+      position: relative;
+    }
+
+    .container::before {
+      content: '';
+      position: absolute;
+      top: -2px; left: -2px; right: -2px; bottom: -2px;
+      background: linear-gradient(45deg, var(--gold-dim), transparent, var(--gold-dim));
+      border-radius: 16px;
+      z-index: -1;
+      opacity: 0.6;
+    }
+
+    h1 {
+      text-align: center;
+      color: var(--gold);
+      font-size: 1.8rem;
+      margin-bottom: 0.5rem;
+      text-shadow: 0 0 8px rgba(212,175,55,0.4);
+      letter-spacing: 2px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 0.85rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid #333;
+      padding-bottom: 10px;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 1.5rem;
+    }
+
+    input[type="number"] {
+      flex: 1;
+      background: #0d0d12;
+      border: 1px solid #333;
+      color: var(--neon-green);
+      font-family: var(--font-mono);
+      font-size: 1.2rem;
+      padding: 12px;
+      border-radius: 8px;
+      outline: none;
+      transition: 0.3s;
+    }
+
+    input[type="number"]:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 10px rgba(212,175,55,0.2);
+    }
+
+    button {
+      background: linear-gradient(135deg, var(--gold-dim), var(--gold));
+      color: #000;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: var(--font-serif);
+      transition: 0.2s;
+      min-width: 90px;
+    }
+
+    button:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(212,175,55,0.4); }
+    button:active:not(:disabled) { transform: translateY(0); }
+    button:disabled { background: #333; color: #666; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    .display-panel {
+      background: #0a0a0f;
+      border: 1px solid #222;
+      border-radius: 12px;
+      padding: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+    }
+
+    .timer {
+      font-family: var(--font-mono);
+      font-size: 2.2rem;
+      text-align: center;
+      color: var(--neon-green);
+      text-shadow: 0 0 12px rgba(0,255,136,0.5);
+      letter-spacing: 4px;
+      padding: 8px 0;
+      border-bottom: 1px dashed #333;
+    }
+
+    .cycle-bar {
+      height: 4px;
+      background: #222;
+      border-radius: 2px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .cycle-bar-fill {
+      height: 100%;
+      background: var(--neon-green);
+      width: 0%;
+      transition: width 0.1s linear;
+      box-shadow: 0 0 8px var(--neon-green);
+    }
+
+    .stats {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .stat {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      font-size: 1rem;
+    }
+
+    .stat span:first-child { color: var(--text-dim); }
+    .stat span:last-child { font-family: var(--font-mono); font-weight: 700; }
+
+    .stat.total {
+      border-top: 2px solid var(--neon-red);
+      padding-top: 12px;
+      margin-top: 4px;
+    }
+
+    .stat.total span:last-child {
+      font-size: 1.6rem;
+      color: var(--neon-red);
+      text-shadow: 0 0 10px rgba(255,42,42,0.4);
+      animation: pulse 1.8s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); text-shadow: 0 0 10px rgba(255,42,42,0.4); }
+      50% { transform: scale(1.02); text-shadow: 0 0 18px rgba(255,42,42,0.7); }
+    }
+
+    .quote {
+      text-align: center;
+      margin-top: 1.5rem;
+      font-size: 0.8rem;
+      color: #555;
+      font-style: italic;
+      letter-spacing: 1px;
+    }
+
+    .reset-btn {
+      background: #222;
+      color: var(--text-dim);
+      border: 1px solid #444;
+      margin-top: 10px;
+      width: 100%;
+    }
+    .reset-btn:hover:not(:disabled) { background: #333; color: #fff; }
+
+    @media (max-width: 480px) {
+      .container { padding: 1.2rem; }
+      .timer { font-size: 1.8rem; }
+      .stat.total span:last-child { font-size: 1.4rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>賭博默示錄高利貸模擬器</h1>
+    <div class="subtitle">エスポワール號 限定條款｜每 10 分鐘複利 1.5%</div>
+
+    <div class="input-group">
+      <input type="number" id="principal" placeholder="輸入借款金額 (¥)" min="0">
+      <button id="startBtn" onclick="startLoan()">開始計息</button>
+    </div>
+
+    <div class="display-panel">
+      <div>
+        <div class="timer" id="timer">00:00:00</div>
+        <div class="cycle-bar"><div class="cycle-bar-fill" id="cycleFill"></div></div>
+      </div>
+      
+      <div class="stats">
+        <div class="stat"><span>初始本金</span><span id="principalDisplay">¥0.00</span></div>
+        <div class="stat"><span>累計利息</span><span id="interestDisplay">¥0.00</span></div>
+        <div class="stat total"><span>目前總債務</span><span id="totalDisplay">¥0.00</span></div>
+      </div>
+    </div>
+
+    <button class="reset-btn" id="resetBtn" onclick="resetLoan()" disabled>重置 / 停止</button>
+    <div class="quote">「債務是不會消失的。只要你還活著，它就會一直跟著你。」</div>
+  </div>
+
+  <script>
+    let startTime = null;
+    let intervalId = null;
+    let principal = 0;
+    let isRunning = false;
+
+    function formatMoney(num) {
+      return '¥' + num.toLocaleString('zh-TW', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function startLoan() {
+      const input = document.getElementById('principal');
+      const val = parseFloat(input.value);
+      if (isNaN(val) || val <= 0) {
+        alert('請輸入有效的借款金額');
+        return;
+      }
+      if (isRunning) return;
+
+      principal = val;
+      startTime = Date.now();
+      isRunning = true;
+
+      document.getElementById('startBtn').disabled = true;
+      document.getElementById('principal').disabled = true;
+      document.getElementById('resetBtn').disabled = false;
+
+      // 立即更新一次畫面
+      updateDisplay();
+      intervalId = setInterval(updateDisplay, 50); // 50ms 更新一次，數值與計時器流暢
+    }
+
+    function updateDisplay() {
+      const now = Date.now();
+      const elapsedMs = now - startTime;
+      const elapsedMin = elapsedMs / 60000;
+      
+      // 計算複利週期數 (連續計算，視覺更流暢；每滿10分鐘觸發一次 1.5% 複利)
+      const periods = elapsedMin / 10;
+      const total = principal * Math.pow(1.015, periods);
+      const interest = total - principal;
+
+      // 更新數值
+      document.getElementById('principalDisplay').textContent = formatMoney(principal);
+      document.getElementById('interestDisplay').textContent = formatMoney(interest);
+      document.getElementById('totalDisplay').textContent = formatMoney(total);
+
+      // 更新計時器 HH:MM:SS
+      const totalSec = Math.floor(elapsedMs / 1000);
+      const h = Math.floor(totalSec / 3600).toString().padStart(2, '0');
+      const m = Math.floor((totalSec % 3600) / 60).toString().padStart(2, '0');
+      const s = (totalSec % 60).toString().padStart(2, '0');
+      document.getElementById('timer').textContent = `${h}:${m}:${s}`;
+
+      // 更新 10 分鐘複利週期進度條
+      const cycleProgress = (elapsedMin % 10) / 10 * 100;
+      document.getElementById('cycleFill').style.width = `${cycleProgress}%`;
+    }
+
+    function resetLoan() {
+      clearInterval(intervalId);
+      isRunning = false;
+      startTime = null;
+
+      document.getElementById('startBtn').disabled = false;
+      document.getElementById('principal').disabled = false;
+      document.getElementById('resetBtn').disabled = true;
+      
+      document.getElementById('timer').textContent = '00:00:00';
+      document.getElementById('principalDisplay').textContent = '¥0.00';
+      document.getElementById('interestDisplay').textContent = '¥0.00';
+      document.getElementById('totalDisplay').textContent = '¥0.00';
+      document.getElementById('cycleFill').style.width = '0%';
+    }
+  </script>
+</body>
+</html>
